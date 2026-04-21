@@ -1,6 +1,7 @@
 import * as React from "react";
 import "./style.css";
 import { SessionsSection } from "./sections/Sessions";
+import { CronJobsSection } from "./sections/CronJobs";
 import { SkillsSection } from "./sections/Skills";
 import { TokensSection } from "./sections/Tokens";
 import { ProfilesSection } from "./sections/Profiles";
@@ -14,6 +15,7 @@ interface SectionDef {
 
 const SECTIONS: SectionDef[] = [
   { id: "sessions", label: "Sessions", Component: SessionsSection },
+  { id: "cron", label: "Cron", Component: CronJobsSection },
   { id: "skills", label: "Skills", Component: SkillsSection },
   { id: "tokens", label: "Tokens", Component: TokensSection },
   { id: "profiles", label: "Profiles", Component: ProfilesSection },

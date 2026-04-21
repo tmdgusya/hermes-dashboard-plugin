@@ -310,6 +310,87 @@ async def get_skill_detail(name: str):
     }
 
 
+# ---------------------------------------------------------------------------
+# Cron run history — list + read .md files under ~/.hermes/cron/output/<id>/
+# (Hermes host exposes /api/cron/jobs but not the output filesystem.)
+# ---------------------------------------------------------------------------
+
+import re
+
+_CRON_JOB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_CRON_RUN_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}\.md$")
+_CRON_RUNS_CAP = 50
+
+
+def _cron_output_root() -> Path:
+    return _default_hermes_home() / "cron" / "output"
+
+
+def _cron_job_dir(job_id: str) -> Path:
+    if not _CRON_JOB_ID_RE.match(job_id):
+        raise HTTPException(status_code=400, detail="Invalid cron job id")
+    root = _cron_output_root().resolve()
+    candidate = (root / job_id).resolve()
+    # Defense-in-depth: ensure resolved path is strictly inside root.
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid cron job id")
+    return candidate
+
+
+@router.get("/cron/{job_id}/runs")
+async def list_cron_runs(job_id: str):
+    """List .md run output files for a cron job, newest first, capped at 50."""
+    job_dir = _cron_job_dir(job_id)
+    if not job_dir.is_dir():
+        return {"runs": []}
+    entries: list[dict] = []
+    try:
+        for p in job_dir.iterdir():
+            if not p.is_file() or p.suffix != ".md":
+                continue
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            entries.append({
+                "filename": p.name,
+                "mtime": st.st_mtime,
+                "size": st.st_size,
+            })
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Listing failed: {exc}")
+    entries.sort(key=lambda e: e["mtime"], reverse=True)
+    return {"runs": entries[:_CRON_RUNS_CAP]}
+
+
+@router.get("/cron/{job_id}/runs/{filename}")
+async def read_cron_run(job_id: str, filename: str):
+    """Return the markdown body + metadata for one run output file."""
+    if not _CRON_RUN_NAME_RE.match(filename):
+        raise HTTPException(status_code=400, detail="Invalid run filename")
+    job_dir = _cron_job_dir(job_id)
+    path = (job_dir / filename).resolve()
+    try:
+        path.relative_to(job_dir)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid run filename")
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Run not found")
+    try:
+        st = path.stat()
+        content = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Read failed: {exc}")
+    return {
+        "filename": path.name,
+        "mtime": st.st_mtime,
+        "size": st.st_size,
+        "content": content,
+    }
+
+
 @router.get("/ping")
 async def ping():
     """Sanity endpoint — confirms the router is mounted."""

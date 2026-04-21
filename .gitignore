@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Dev harness artifacts — not part of the plugin distribution
+docs/engineering-discipline/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Build intermediates (dashboard/dist IS committed so `hermes plugins install` works without npm)
+.vite/

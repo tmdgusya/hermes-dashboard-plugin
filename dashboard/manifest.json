@@ -1,0 +1,14 @@
+{
+  "name": "hermes-dashboard",
+  "label": "Dashboard",
+  "description": "Neubrutalism overview of sessions, skills, tokens, profiles, and memory",
+  "icon": "LayoutDashboard",
+  "version": "1.0.0",
+  "tab": {
+    "path": "/hermes-dashboard",
+    "position": "end"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

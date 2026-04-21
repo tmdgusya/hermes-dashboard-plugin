@@ -1,0 +1,6 @@
+name: hermes-dashboard-plugin
+version: 1.0.0
+description: Neubrutalism dashboard plugin for Hermes Agent — unified view of sessions, skills, token usage, profiles, and memory.
+author: tmdgusya
+license: MIT
+homepage: https://github.com/tmdgusya/hermes-dashboard-plugin

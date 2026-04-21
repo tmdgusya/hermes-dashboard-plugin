@@ -103,6 +103,56 @@ export interface AnalyticsResponse {
   };
 }
 
+// ── Cron jobs (Hermes host /api/cron/jobs) ──
+// Mirrors hermes-agent/web/src/lib/api.ts CronJob, with additional optional
+// fields that may be present on the wire (last_status, skills, model, etc.).
+
+export interface CronJobSchedule {
+  kind: string;
+  expr?: string;
+  display?: string;
+  minutes?: number;
+  run_at?: string;
+}
+
+export interface CronJob {
+  id: string;
+  name?: string;
+  prompt: string;
+  schedule: CronJobSchedule;
+  schedule_display: string;
+  enabled: boolean;
+  state: string; // "scheduled" | "paused" | "completed" | other
+  deliver?: string;
+  last_run_at?: string | null;
+  next_run_at?: string | null;
+  last_error?: string | null;
+  // Optional fields seen in the stored jobs.json but not in web/src/lib/api.ts:
+  last_status?: "ok" | "error" | null;
+  skills?: string[];
+  model?: string | null;
+  provider?: string | null;
+  base_url?: string | null;
+  created_at?: string;
+}
+
+export interface CronRunInfo {
+  filename: string;
+  mtime: number;
+  size: number;
+}
+
+export interface CronRunListResponse {
+  runs: CronRunInfo[];
+}
+
+export interface CronRunContent {
+  filename: string;
+  mtime: number;
+  size: number;
+  content: string;
+}
+
 interface PluginSDK {
   React: typeof import("react");
   api: {

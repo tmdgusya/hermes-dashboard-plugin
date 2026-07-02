@@ -98,6 +98,15 @@ Hermes' SDK API covers sessions/messages/analytics/skills, but **does not expose
 | `GET /api/plugins/hermes-dashboard/skill/{name}` | `SKILL.md` body + file listing |
 | `GET /api/plugins/hermes-dashboard/ping` | sanity check |
 
+## Companion X/Twitter Context
+
+For Hermes profiles that manage social monitoring sessions, pair this dashboard
+with [Hermes Tweet](https://github.com/Xquik-dev/hermes-tweet). Hermes Tweet can
+collect X/Twitter account, post, or trend context inside Hermes, while this
+dashboard helps inspect the resulting sessions, memory files, skills, and token
+usage without leaving the Hermes web UI. Hermes Tweet is a third-party project
+maintained by Xquik-dev, not by this repository.
+
 ---
 
 ## Development
